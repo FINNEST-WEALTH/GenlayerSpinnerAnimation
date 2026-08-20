@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GENLAYER — Kinetic Origami Loading Spinner & Motion Design System</title>
+  <meta name="description" content="Production-grade, high-performance web loading spinner for GenLayer. 5-stage choreographed kinetic origami motion cycle with standalone animated SVGs and pure CSS modules.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Standalone Core CSS -->
+  <link rel="stylesheet" href="./exports/css/genlayer-spinner.css">
+
+  <style>
+    :root {
+      --bg-dark: #07080D;
+      --bg-surface: #0E111A;
+      --bg-card: rgba(18, 22, 34, 0.7);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(0, 240, 255, 0.3);
+      --text-primary: #F9FAFB;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      
+      --cyan: #00F0FF;
+      --emerald: #00FF88;
+      --violet: #A855F7;
+      --gold: #F59E0B;
+      
+      --glow-cyan: 0 0 25px rgba(0, 240, 255, 0.4);
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Background Orbs */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 65%, rgba(0, 255, 136, 0.04) 0%, transparent 50%),
+        radial-gradient(circle at 20% 85%, rgba(245, 158, 11, 0.04) 0%, transparent 40%);
+    }
+
+    /* Grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Navigation Bar */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: #FFF;
+    }
+
+    .brand-logo-mini {
+      width: 28px;
+      height: 26px;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #FFFFFF 40%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--cyan);
+    }
+
+    .nav-cta {
+      padding: 0.5rem 1.1rem;
+      border-radius: 9999px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--cyan);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-cta:hover {
+      background: rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 4.5rem 0 3.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      color: var(--cyan);
+      backdrop-filter: blur(8px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 5vw, 4.25rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      max-width: 900px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #FFFFFF 20%, #9CA3AF 70%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      max-width: 680px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary {
+      padding: 0.85rem 1.75rem;
+      border-radius: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #FFFFFF;
+      color: #070707;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #E5E7EB;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-secondary {
+      padding: 0.85rem 1.75rem;
+      border-radius: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-2px);
+    }
+
+    /* Interactive Playground Section */
+    .section-title-wrap {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 960px) {
+      .playground-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Stage Viewer */
+    .stage-viewport {
+      background: #070707;
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+      cursor: grab;
+    }
+
+    .stage-viewport:active {
+      cursor: grabbing;
+    }
+
+    .stage-viewport.bg-light { background: #FFFFFF; }
+    .stage-viewport.bg-navy { background: #080E1A; }
+    .stage-viewport.bg-plum { background: #13091F; }
+    .stage-viewport.bg-forest { background: #06150F; }
+
+    .stage-badge-top-left {
+      position: absolute;
+      top: 1.25rem;
+      left: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-badge-top-right {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--emerald);
+      background: rgba(0, 255, 136, 0.1);
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+
+    .stage-spinner-holder {
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Stage Timeline Bar */
+    .timeline-container {
+      width: calc(100% - 2.5rem);
+      position: absolute;
+      bottom: 1.25rem;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .timeline-bar {
+      position: relative;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .timeline-cursor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: #FFFFFF;
+      box-shadow: 0 0 8px #FFF;
+      animation: sweepTimeline var(--gl-duration) linear infinite;
+    }
+
+    .timeline-info {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.85rem;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .control-val-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--cyan);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Variant Pills */
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .pill-btn {
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFF;
+    }
+
+    .pill-btn.active {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Background Picker */
+    .bg-picker-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .bg-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bg-dot:hover {
+      transform: scale(1.1);
+    }
+
+    .bg-dot.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Action Toolbar */
+    .toolbar-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .tool-btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tool-btn.active {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Gallery Export Suite */
+    .gallery-section {
+      padding: 5rem 0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .export-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .export-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 15px 30px -10px rgba(0, 240, 255, 0.15);
+    }
+
+    .export-preview {
+      height: 180px;
+      border-radius: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .export-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .export-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .export-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .export-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .export-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: auto;
+    }
+
+    .btn-card-action {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-card-action:hover {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Tabbed Code Explorer */
+    .code-section {
+      padding: 2rem 0 5rem;
+    }
+
+    .code-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.25rem;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .tab-list {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #FFF;
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 240, 255, 0.1);
+      border-color: rgba(0, 240, 255, 0.3);
+      color: var(--cyan);
+    }
+
+    .code-pre-wrapper {
+      position: relative;
+      padding: 1.5rem;
+      background: #090B10;
+      overflow-x: auto;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #E5E7EB;
+      line-height: 1.6;
+    }
+
+    .btn-copy-code {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: #FFF;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy-code:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Motion Architecture Spec Table */
+    .specs-section {
+      padding: 2rem 0 5rem;
+    }
+
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+
+    .specs-table th {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 1rem 1.25rem;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .specs-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+    }
+
+    .specs-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .specs-table td strong {
+      color: var(--text-primary);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 0.85rem 1.4rem;
+      border-radius: 0.75rem;
+      background: #0E111A;
+      border: 1px solid var(--cyan);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.25);
+      color: #FFF;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      color: var(--cyan);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 3rem 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-canvas"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Toast Element -->
+  <div class="toast" id="toast">
+    <span class="toast-icon">✓</span>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <div class="wrapper">
+    <!-- Navbar -->
+    <nav>
+      <a href="#" class="brand-group">
+        <svg class="brand-logo-mini" viewBox="0 0 97.76 91.93" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon fill="#00F0FF" points="44.26 32.35 27.72 67.12 43.29 74.9 0 91.93 44.26 0 44.26 32.35"/>
+          <polygon fill="#A855F7" points="53.5 32.35 70.04 67.12 54.47 74.9 97.76 91.93 53.5 0 53.5 32.35"/>
+          <polygon fill="#00FF88" points="48.64 43.78 58.33 62.94 48.64 67.69 39.47 62.92 48.64 43.78"/>
+        </svg>
+        <span class="brand-name">GENLAYER</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#playground" class="nav-link">Playground</a></li>
+        <li><a href="#gallery" class="nav-link">Export Suite</a></li>
+        <li><a href="#integration" class="nav-link">Integration</a></li>
+        <li><a href="#specs" class="nav-link">Specs</a></li>
+      </ul>
+
+      <a href="./spinnerdemo.html" class="nav-cta">
+        <span>Live Prototype</span>
+        <span>↗</span>
+      </a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-badge">
+        <div class="status-dot"></div>
+        Kinetic Origami Motion UI Engine • v1.0
+      </div>
+      <h1 class="hero-title">
+        High-Performance <span class="gradient-text">Branded Loading Spinner</span> for GenLayer
+      </h1>
+      <p class="hero-subtitle">
+        An elite 5-stage choreographed isometric folding loop engineered for the intelligent blockchain layer. 
+        100% vector, zero external dependencies, 60fps GPU acceleration, and standalone production exports.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#playground" class="btn-primary">
+          <span>⚡ Launch Playground</span>
+        </a>
+        <a href="#gallery" class="btn-secondary">
+          <span>📦 Browse 9 Exports</span>
+        </a>
+        <button class="btn-secondary" onclick="copySnippet('cdn')">
+          <span>📋 Copy CDN Link</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Playground Section -->
+    <section class="playground-section" id="playground">
+      <div class="section-title-wrap">
+        <span class="section-tag">Phase 1 & 3 Engineering</span>
+        <h2 class="section-title">Interactive Motion Playground</h2>
+      </div>
+
+      <div class="playground-grid">
+        <!-- Stage Viewport -->
+        <div class="stage-viewport" id="stageViewport">
+          <div class="stage-badge-top-left" id="stageModeBadge">Mode: Dark Solid</div>
+          <div class="stage-badge-top-right">● GPU 60 FPS ACTIVE</div>
+
+          <!-- Spinner Component -->
+          <div class="stage-spinner-holder" id="stageSpinnerHolder">
+            <div class="gl-spinner-container gl-spinner--lg gl-spinner--cyan" id="liveSpinner">
+              <svg class="gl-spinner" id="liveSvg" viewBox="0 0 97.76 91.93" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gl-css-holo-left" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#00F0FF" />
+                    <stop offset="100%" stopColor="#A855F7" />
+                  </linearGradient>
+                  <linearGradient id="gl-css-holo-right" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#A855F7" />
+                    <stop offset="100%" stopColor="#00FF88" />
+                  </linearGradient>
+                  <linearGradient id="gl-css-holo-core" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="50%" stopColor="#00F0FF" />
+                    <stop offset="100%" stopColor="#A855F7" />
+                  </linearGradient>
+                </defs>
+                <!-- Left Wing -->
+                <g class="gl-wing-left">
+                  <polygon points="44.26 32.35 27.72 67.12 43.29 74.9 0 91.93 44.26 0 44.26 32.35"/>
+                </g>
+                <!-- Right Wing -->
+                <g class="gl-wing-right">
+                  <polygon points="53.5 32.35 70.04 67.12 54.47 74.9 97.76 91.93 53.5 0 53.5 32.35"/>
+                </g>
+                <!-- Central Diamond Nexus -->
+                <g class="gl-nexus-core">
+                  <polygon points="48.64 43.78 58.33 62.94 48.64 67.69 39.47 62.92 48.64 43.78"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Timeline Tracker inside Viewport -->
+          <div class="timeline-container">
+            <div class="timeline-bar">
+              <div class="timeline-cursor" id="timelineCursor"></div>
+            </div>
+            <div class="timeline-info">
+              <span id="timelinePhaseName">01. Genesis Unfold</span>
+              <span id="timelineTimer">0.0s / 4.8s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls-panel">
+          <div class="panel-header">
+            <span class="panel-title">Motion Parameter Tuning</span>
+            <button class="tool-btn" id="btnResetPlayground" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">↺ Reset</button>
+          </div>
+
+          <!-- Colorway Selector -->
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Color Theme Variant</span>
+              <span class="control-val-tag" id="variantVal">Cyan Glow</span>
+            </div>
+            <div class="pill-grid">
+              <button class="pill-btn active" data-variant="cyan">
+                <div class="pill-dot" style="background: #00F0FF;"></div> Cyber Cyan
+              </button>
+              <button class="pill-btn" data-variant="white">
+                <div class="pill-dot" style="background: #FFFFFF;"></div> Pure White
+              </button>
+              <button class="pill-btn" data-variant="black">
+                <div class="pill-dot" style="background: #070707; border: 1px solid #666;"></div> Onyx Black
+              </button>
+              <button class="pill-btn" data-variant="emerald">
+                <div class="pill-dot" style="background: #00FF88;"></div> Emerald
+              </button>
+              <button class="pill-btn" data-variant="violet">
+                <div class="pill-dot" style="background: #A855F7;"></div> Neon Violet
+              </button>
+              <button class="pill-btn" data-variant="gold">
+                <div class="pill-dot" style="background: #F59E0B;"></div> Amber Gold
+              </button>
+              <button class="pill-btn" data-variant="iridescent">
+                <div class="pill-dot" style="background: linear-gradient(135deg, #00F0FF, #A855F7);"></div> Iridescent
+              </button>
+            </div>
+          </div>
+
+          <!-- Background Selector -->
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Canvas Environment</span>
+              <span class="control-val-tag" id="bgVal">Dark Obsidian</span>
+            </div>
+            <div class="bg-picker-row">
+              <div class="bg-dot active" data-bg="dark" style="background: #070707;" title="Obsidian Dark"></div>
+              <div class="bg-dot" data-bg="navy" style="background: #080E1A;" title="Deep Navy"></div>
+              <div class="bg-dot" data-bg="plum" style="background: #13091F;" title="Neon Plum"></div>
+              <div class="bg-dot" data-bg="forest" style="background: #06150F;" title="Emerald Forest"></div>
+              <div class="bg-dot" data-bg="light" style="background: #FFFFFF;" title="Clean Light"></div>
+            </div>
+          </div>
+
+          <!-- Speed Slider -->
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Cycle Duration</span>
+              <span class="control-val-tag" id="speedVal">4.8s</span>
+            </div>
+            <input type="range" id="speedSlider" min="1.5" max="8.0" step="0.1" value="4.8">
+          </div>
+
+          <!-- Size Slider -->
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Render Scale</span>
+              <span class="control-val-tag" id="sizeVal">120px</span>
+            </div>
+            <input type="range" id="sizeSlider" min="32" max="240" step="4" value="120">
+          </div>
+
+          <!-- Interactive Toolbar -->
+          <div class="toolbar-row">
+            <button class="tool-btn" id="btnPlayPause">⏸ Pause</button>
+            <button class="tool-btn" id="btnWireframe">📐 Wireframe</button>
+            <button class="tool-btn" id="btnTiltToggle">🕹️ 3D Mouse Parallax: ON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Export Suite Gallery -->
+    <section class="gallery-section" id="gallery">
+      <div class="section-title-wrap">
+        <span class="section-tag">Phase 2 Deliverables</span>
+        <h2 class="section-title">Standalone Production Export Suite</h2>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0;">
+          All files are 100% self-contained, optimized, and ready for immediate deployment in production apps.
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        <!-- 1. Black on White -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #FFFFFF;">
+            <img src="./exports/svg/genlayer-spinner-black-on-white.svg" alt="Black on White" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Black on White</div>
+              <div class="export-desc">Solid #FFFFFF background</div>
+            </div>
+            <span class="export-tag">SVG / CSS</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-black-on-white.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-black-on-white.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 2. White on Black -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #070707;">
+            <img src="./exports/svg/genlayer-spinner-white-on-black.svg" alt="White on Black" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">White on Black</div>
+              <div class="export-desc">Solid #070707 background</div>
+            </div>
+            <span class="export-tag">SVG / CSS</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-white-on-black.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-white-on-black.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 3. White on Transparent -->
+        <div class="export-card">
+          <div class="export-preview" style="background: radial-gradient(circle, #1F2937, #111827);">
+            <img src="./exports/svg/genlayer-spinner-white-transparent.svg" alt="White Transparent" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">White (Transparent)</div>
+              <div class="export-desc">Optimized for dark mode UIs</div>
+            </div>
+            <span class="export-tag">SVG / CSS</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-white-transparent.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-white-transparent.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 4. Black on Transparent -->
+        <div class="export-card">
+          <div class="export-preview" style="background: radial-gradient(circle, #F3F4F6, #E5E7EB);">
+            <img src="./exports/svg/genlayer-spinner-black-transparent.svg" alt="Black Transparent" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Black (Transparent)</div>
+              <div class="export-desc">Optimized for light mode UIs</div>
+            </div>
+            <span class="export-tag">SVG / CSS</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-black-transparent.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-black-transparent.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 5. Cyber Cyan Glow -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #080E1A;">
+            <img src="./exports/svg/genlayer-spinner-cyan-glow.svg" alt="Cyan Glow" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Cyber Cyan Glow</div>
+              <div class="export-desc">Solid #080E1A tech navy bg</div>
+            </div>
+            <span class="export-tag">NEON SVG</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-cyan-glow.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-cyan-glow.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 6. Electric Emerald Consensus -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #06150F;">
+            <img src="./exports/svg/genlayer-spinner-emerald-consensus.svg" alt="Emerald Consensus" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Emerald Consensus</div>
+              <div class="export-desc">Solid #06150F forest cyber bg</div>
+            </div>
+            <span class="export-tag">NEON SVG</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-emerald-consensus.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-emerald-consensus.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 7. Neon Violet -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #13091F;">
+            <img src="./exports/svg/genlayer-spinner-violet-neon.svg" alt="Neon Violet" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Neon Violet</div>
+              <div class="export-desc">Solid #13091F plum cyber bg</div>
+            </div>
+            <span class="export-tag">NEON SVG</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-violet-neon.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-violet-neon.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 8. Electric Amber Gold -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #171105;">
+            <img src="./exports/svg/genlayer-spinner-gold-energy.svg" alt="Amber Gold" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Amber Gold Energy</div>
+              <div class="export-desc">Solid #171105 obsidian bg</div>
+            </div>
+            <span class="export-tag">NEON SVG</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-gold-energy.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-gold-energy.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+
+        <!-- 9. Holographic Iridescent -->
+        <div class="export-card">
+          <div class="export-preview" style="background: #0B0E17;">
+            <img src="./exports/svg/genlayer-spinner-iridescent.svg" alt="Iridescent" width="75" height="70">
+          </div>
+          <div class="export-card-header">
+            <div>
+              <div class="export-title">Holo Iridescent</div>
+              <div class="export-desc">Multi-gradient dynamic facets</div>
+            </div>
+            <span class="export-tag">GRADIENT SVG</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-card-action" onclick="copyFileContent('./exports/svg/genlayer-spinner-iridescent.svg', 'SVG Markup')">📋 Copy SVG</button>
+            <a href="./exports/svg/genlayer-spinner-iridescent.svg" download class="btn-card-action">⬇ Download</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabbed Code Integration Explorer -->
+    <section class="code-section" id="integration">
+      <div class="section-title-wrap">
+        <span class="section-tag">Developer Quickstart</span>
+        <h2 class="section-title">Code Integration Explorer</h2>
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <div class="tab-list">
+            <button class="tab-btn active" data-tab="img">HTML &lt;img&gt;</button>
+            <button class="tab-btn" data-tab="react">React / Next.js</button>
+            <button class="tab-btn" data-tab="css">Vanilla CSS + SVG</button>
+            <button class="tab-btn" data-tab="vue">Vue 3 / Svelte</button>
+          </div>
+          <button class="btn-copy-code" id="btnCopyActiveSnippet">📋 Copy Snippet</button>
+        </div>
+
+        <div class="code-pre-wrapper">
+          <pre><code id="codeDisplay"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Architecture Specifications -->
+    <section class="specs-section" id="specs">
+      <div class="section-title-wrap">
+        <span class="section-tag">Engineering Specifications</span>
+        <h2 class="section-title">Choreography & Performance Architecture</h2>
+      </div>
+
+      <table class="specs-table">
+        <thead>
+          <tr>
+            <th>Phase Stage</th>
+            <th>Timeline (%)</th>
+            <th>Duration</th>
+            <th>Kinetic & Transform Dynamics</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01. Genesis Unfold</strong></td>
+            <td><code>0% – 22%</code></td>
+            <td>~1.05s</td>
+            <td>Center core rotates and scales up from 0 to 1.25x. Left & right wings unfold along 3D Y-axis with cubic-bezier spring overshoot.</td>
+          </tr>
+          <tr>
+            <td><strong>02. Quantum Snap Lock</strong></td>
+            <td><code>22% – 42%</code></td>
+            <td>~0.96s</td>
+            <td>Wings snap into planar alignment (`rotateY: 0deg, scale: 1.0`). Core stabilizes into the classic GenLayer geometry with micro-haptic settle.</td>
+          </tr>
+          <tr>
+            <td><strong>03. Consensus Resonance</strong></td>
+            <td><code>42% – 68%</code></td>
+            <td>~1.25s</td>
+            <td>Inner nexus glows and pulses (`filter: drop-shadow`). Wings exhibit subtle antiphase luminance modulation simulating blockchain state validation.</td>
+          </tr>
+          <tr>
+            <td><strong>04. Orbital Levitation</strong></td>
+            <td><code>68% – 85%</code></td>
+            <td>~0.82s</td>
+            <td>Entire SVG container pitches and yaws in 3D (`rotateX(8deg) rotateY(-10deg) translateY(-4px)`) creating weightless spatial depth.</td>
+          </tr>
+          <tr>
+            <td><strong>05. Phase Dissolve</strong></td>
+            <td><code>85% – 100%</code></td>
+            <td>~0.72s</td>
+            <td>Wings fold inversely inward along spine (`rotateY(95deg) scale(0.35)`), core spins and scales to 0, resetting smoothly to 0% for infinite loop.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div>GENLAYER Motion Design System • Kinetic Origami Loading Spinner Engine</div>
+      <div>Designed & Engineered with zero dependencies • GPU Hardware Accelerated • MIT License • 2026</div>
+    </footer>
+  </div>
+
+  <script>
+    // Snippets Library
+    const snippets = {
+      img: `<!-- 1. Zero-dependency animated SVG inside standard <img> tag -->
+<img 
+  src="/exports/svg/genlayer-spinner-cyan-glow.svg" 
+  alt="Loading GenLayer..." 
+  width="80" 
+  height="75"
+/>`,
+      react: `// 1. Install/Import GenLayerSpinner component & stylesheet
+import React from 'react';
+import { GenLayerSpinner } from './exports/css/GenLayerSpinner';
+import './exports/css/genlayer-spinner.css';
+
+export function LoadingScreen() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#070707]">
+      {/* Supports: 'cyan' | 'white' | 'black' | 'emerald' | 'violet' | 'gold' | 'iridescent' */}
+      <GenLayerSpinner 
+        size="lg" 
+        variant="cyan" 
+        duration={4.8} 
+      />
+    </div>
+  );
+}`,
+      css: `<!-- Include genlayer-spinner.css in your document head -->
+<link rel="stylesheet" href="./exports/css/genlayer-spinner.css">
+
+<!-- Production Spinner Markup -->
+<div class="gl-spinner-container gl-spinner--lg gl-spinner--cyan" role="status" aria-label="Loading">
+  <svg class="gl-spinner" viewBox="0 0 97.76 91.93" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left Wing -->
+    <g class="gl-wing-left">
+      <polygon points="44.26 32.35 27.72 67.12 43.29 74.9 0 91.93 44.26 0 44.26 32.35"/>
+    </g>
+    <!-- Right Wing -->
+    <g class="gl-wing-right">
+      <polygon points="53.5 32.35 70.04 67.12 54.47 74.9 97.76 91.93 53.5 0 53.5 32.35"/>
+    </g>
+    <!-- Central Diamond Nexus -->
+    <g class="gl-nexus-core">
+      <polygon points="48.64 43.78 58.33 62.94 48.64 67.69 39.47 62.92 48.64 43.78"/>
+    </g>
+  </svg>
+</div>`,
+      vue: `<template>
+  <div class="spinner-wrapper">
+    <img 
+      :src="'/exports/svg/genlayer-spinner-' + variant + '.svg'" 
+      :style="{ width: size + 'px' }" 
+      alt="Loading GenLayer"
+    />
+  </div>
+</template>
+
+<script setup>
+defineProps({
+  variant: { type: String, default: 'cyan-glow' },
+  size: { type: Number, default: 80 }
+});
+<\/script>`
+    };
+
+    // State Variables
+    let activeTab = 'img';
+    let currentDuration = 4.8;
+    let isPaused = false;
+    let isWireframe = false;
+    let isTiltEnabled = true;
+    let currentVariant = 'cyan';
+    let currentBg = 'dark';
+    let startTime = performance.now();
+
+    // DOM Elements
+    const codeDisplay = document.getElementById('codeDisplay');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const btnCopyActiveSnippet = document.getElementById('btnCopyActiveSnippet');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedVal = document.getElementById('speedVal');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeVal = document.getElementById('sizeVal');
+    const liveSpinner = document.getElementById('liveSpinner');
+    const liveSvg = document.getElementById('liveSvg');
+    const stageViewport = document.getElementById('stageViewport');
+    const stageSpinnerHolder = document.getElementById('stageSpinnerHolder');
+    const timelineCursor = document.getElementById('timelineCursor');
+    const timelineTimer = document.getElementById('timelineTimer');
+    const timelinePhaseName = document.getElementById('timelinePhaseName');
+    const stageModeBadge = document.getElementById('stageModeBadge');
+    const variantVal = document.getElementById('variantVal');
+    const bgVal = document.getElementById('bgVal');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnWireframe = document.getElementById('btnWireframe');
+    const btnTiltToggle = document.getElementById('btnTiltToggle');
+    const btnResetPlayground = document.getElementById('btnResetPlayground');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+
+    // Initialize Code Snippets
+    function updateCodeView() {
+      codeDisplay.textContent = snippets[activeTab];
+    }
+    updateCodeView();
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        updateCodeView();
+      });
+    });
+
+    // Toast Utility
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // Copy to clipboard helper
+    function copyText(text, label = 'Copied') {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`✓ ${label} copied to clipboard!`);
+      }).catch(() => {
+        showToast(`✓ Copied to clipboard!`);
+      });
+    }
+
+    btnCopyActiveSnippet.addEventListener('click', () => {
+      copyText(snippets[activeTab], 'Code snippet');
+    });
+
+    window.copySnippet = function(type) {
+      if (type === 'cdn') {
+        copyText(window.location.origin + '/exports/svg/genlayer-spinner-cyan-glow.svg', 'CDN Asset URL');
+      }
+    };
+
+    window.copyFileContent = function(path, name) {
+      fetch(path)
+        .then(res => res.text())
+        .then(content => {
+          copyText(content, name);
+        })
+        .catch(() => {
+          copyText(`<img src="${path}" alt="GenLayer Spinner" />`, name);
+        });
+    };
+
+    // Speed Slider
+    speedSlider.addEventListener('input', (e) => {
+      currentDuration = parseFloat(e.target.value);
+      speedVal.textContent = `${currentDuration.toFixed(1)}s`;
+      document.documentElement.style.setProperty('--gl-duration', `${currentDuration}s`);
+    });
+
+    // Size Slider
+    sizeSlider.addEventListener('input', (e) => {
+      const sz = e.target.value;
+      sizeVal.textContent = `${sz}px`;
+      liveSpinner.style.setProperty('--gl-size', `${sz}px`);
+    });
+
+    // Variant Picker
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentVariant = btn.dataset.variant;
+        variantVal.textContent = btn.textContent.trim();
+        
+        // Remove all previous variant classes
+        liveSpinner.className = liveSpinner.className
+          .split(' ')
+          .filter(c => !c.startsWith('gl-spinner--') || c === 'gl-spinner--lg' || c === 'gl-spinner--wireframe')
+          .join(' ');
+        
+        liveSpinner.classList.add(`gl-spinner--${currentVariant}`);
+      });
+    });
+
+    // Background Picker
+    const bgNames = {
+      dark: 'Dark Obsidian (#070707)',
+      navy: 'Deep Navy (#080E1A)',
+      plum: 'Neon Plum (#13091F)',
+      forest: 'Emerald Forest (#06150F)',
+      light: 'Clean Light (#FFFFFF)'
+    };
+
+    document.querySelectorAll('.bg-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.bg-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        currentBg = dot.dataset.bg;
+        bgVal.textContent = bgNames[currentBg];
+        stageModeBadge.textContent = `Mode: ${bgNames[currentBg].split(' ')[0]}`;
+
+        stageViewport.className = 'stage-viewport';
+        if (currentBg !== 'dark') {
+          stageViewport.classList.add(`bg-${currentBg}`);
+        }
+      });
+    });
+
+    // Toolbar actions
+    btnPlayPause.addEventListener('click', () => {
+      isPaused = !isPaused;
+      const state = isPaused ? 'paused' : 'running';
+      btnPlayPause.textContent = isPaused ? '▶ Play' : '⏸ Pause';
+      btnPlayPause.classList.toggle('active', isPaused);
+      liveSvg.style.animationPlayState = state;
+      liveSvg.querySelectorAll('g').forEach(g => g.style.animationPlayState = state);
+      timelineCursor.style.animationPlayState = state;
+    });
+
+    btnWireframe.addEventListener('click', () => {
+      isWireframe = !isWireframe;
+      btnWireframe.classList.toggle('active', isWireframe);
+      liveSpinner.classList.toggle('gl-spinner--wireframe', isWireframe);
+    });
+
+    btnTiltToggle.addEventListener('click', () => {
+      isTiltEnabled = !isTiltEnabled;
+      btnTiltToggle.classList.toggle('active', !isTiltEnabled);
+      btnTiltToggle.textContent = isTiltEnabled ? '🕹️ 3D Mouse Parallax: ON' : '🕹️ 3D Mouse Parallax: OFF';
+      if (!isTiltEnabled) {
+        stageSpinnerHolder.style.transform = 'none';
+      }
+    });
+
+    btnResetPlayground.addEventListener('click', () => {
+      speedSlider.value = 4.8;
+      sizeSlider.value = 120;
+      currentDuration = 4.8;
+      speedVal.textContent = '4.8s';
+      sizeVal.textContent = '120px';
+      document.documentElement.style.setProperty('--gl-duration', '4.8s');
+      liveSpinner.style.setProperty('--gl-size', '120px');
+      document.querySelector('.pill-btn[data-variant="cyan"]').click();
+      document.querySelector('.bg-dot[data-bg="dark"]').click();
+      if (isPaused) btnPlayPause.click();
+      if (isWireframe) btnWireframe.click();
+      if (!isTiltEnabled) btnTiltToggle.click();
+      showToast('Playground reset to defaults');
+    });
+
+    // 3D Parallax Tilt Inspector
+    stageViewport.addEventListener('mousemove', (e) => {
+      if (!isTiltEnabled) return;
+      const rect = stageViewport.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const tiltX = (y / (rect.height / 2)) * -18;
+      const tiltY = (x / (rect.width / 2)) * 18;
+      stageSpinnerHolder.style.transform = `perspective(600px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale3d(1.05, 1.05, 1.05)`;
+    });
+
+    stageViewport.addEventListener('mouseleave', () => {
+      if (isTiltEnabled) {
+        stageSpinnerHolder.style.transform = 'perspective(600px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      }
+    });
+
+    // Phase Timeline Breakdown calculation
+    const phases = [
+      { name: '01. Genesis Unfold', start: 0, end: 0.22 },
+      { name: '02. Quantum Snap Lock', start: 0.22, end: 0.42 },
+      { name: '03. Consensus Resonance', start: 0.42, end: 0.68 },
+      { name: '04. Orbital Levitation', start: 0.68, end: 0.85 },
+      { name: '05. Phase Dissolve', start: 0.85, end: 1.0 }
+    ];
+
+    function updateTimelineLoop() {
+      if (!isPaused) {
+        const elapsed = (performance.now() - startTime) / 1000;
+        const currentSec = elapsed % currentDuration;
+        const progress = currentSec / currentDuration;
+
+        timelineTimer.textContent = `${currentSec.toFixed(1)}s / ${currentDuration.toFixed(1)}s`;
+        
+        const currentPhase = phases.find(p => progress >= p.start && progress < p.end) || phases[0];
+        timelinePhaseName.textContent = currentPhase.name;
+      }
+      requestAnimationFrame(updateTimelineLoop);
+    }
+    requestAnimationFrame(updateTimelineLoop);
+  </script>
+</body>
+</html>

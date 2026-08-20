@@ -1,0 +1,276 @@
+/**
+ * GenLayer Kinetic Origami Loading Spinner — Core CSS Module
+ * 
+ * 5-Stage Choreographed Kinetic Origami Cycle
+ * Optimized for GPU Hardware Acceleration (transform-box: view-box; will-change)
+ * 
+ * @author GenLayer Motion Design Lab (2026)
+ * @license MIT
+ * @version 1.0.0
+ */
+
+:root {
+  --gl-duration: 4.8s;
+  --gl-size: 80px;
+  --gl-color: #FFFFFF;
+  --gl-glow: rgba(255, 255, 255, 0.4);
+}
+
+/* Master Container */
+.gl-spinner-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 800px;
+}
+
+.gl-spinner {
+  width: var(--gl-size);
+  height: calc(var(--gl-size) * (91.93 / 97.76));
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: gl-master-orbit var(--gl-duration) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Origami Sub-elements */
+.gl-wing-left {
+  transform-origin: 44.26px 45.97px;
+  transform-box: view-box;
+  will-change: transform, opacity;
+  animation: gl-origami-left var(--gl-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.gl-wing-right {
+  transform-origin: 53.50px 45.97px;
+  transform-box: view-box;
+  will-change: transform, opacity;
+  animation: gl-origami-right var(--gl-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.gl-nexus-core {
+  transform-origin: 48.88px 55.74px;
+  transform-box: view-box;
+  will-change: transform, opacity, filter;
+  animation: gl-core-pulse var(--gl-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+/* Polygons fill binding */
+.gl-wing-left polygon,
+.gl-wing-right polygon,
+.gl-nexus-core polygon {
+  fill: var(--gl-color);
+  transition: fill 0.3s ease;
+}
+
+/* =========================================================================
+   Size Modifiers
+   ========================================================================= */
+.gl-spinner--xs { --gl-size: 24px; }
+.gl-spinner--sm { --gl-size: 40px; }
+.gl-spinner--md { --gl-size: 80px; }
+.gl-spinner--lg { --gl-size: 120px; }
+.gl-spinner--xl { --gl-size: 180px; }
+
+/* =========================================================================
+   Theme & Colorway Modifiers
+   ========================================================================= */
+.gl-spinner--white {
+  --gl-color: #FFFFFF;
+  --gl-glow: rgba(255, 255, 255, 0.6);
+}
+.gl-spinner--white .gl-nexus-core {
+  filter: drop-shadow(0 0 8px var(--gl-glow));
+}
+
+.gl-spinner--black {
+  --gl-color: #070707;
+  --gl-glow: rgba(0, 0, 0, 0.2);
+}
+.gl-spinner--black .gl-nexus-core {
+  filter: drop-shadow(0 2px 6px var(--gl-glow));
+}
+
+.gl-spinner--cyan {
+  --gl-color: #00F0FF;
+  --gl-glow: rgba(0, 240, 255, 0.6);
+}
+.gl-spinner--cyan .gl-nexus-core {
+  filter: drop-shadow(0 0 10px var(--gl-glow));
+}
+
+.gl-spinner--emerald {
+  --gl-color: #00FF88;
+  --gl-glow: rgba(0, 255, 136, 0.6);
+}
+.gl-spinner--emerald .gl-nexus-core {
+  filter: drop-shadow(0 0 10px var(--gl-glow));
+}
+
+.gl-spinner--violet {
+  --gl-color: #A855F7;
+  --gl-glow: rgba(168, 85, 247, 0.6);
+}
+.gl-spinner--violet .gl-nexus-core {
+  filter: drop-shadow(0 0 10px var(--gl-glow));
+}
+
+.gl-spinner--gold {
+  --gl-color: #F59E0B;
+  --gl-glow: rgba(245, 158, 11, 0.6);
+}
+.gl-spinner--gold .gl-nexus-core {
+  filter: drop-shadow(0 0 10px var(--gl-glow));
+}
+
+/* Iridescent Gradient Variant */
+.gl-spinner--iridescent .gl-wing-left polygon { fill: url(#gl-css-holo-left); }
+.gl-spinner--iridescent .gl-wing-right polygon { fill: url(#gl-css-holo-right); }
+.gl-spinner--iridescent .gl-nexus-core polygon { fill: url(#gl-css-holo-core); }
+.gl-spinner--iridescent .gl-nexus-core {
+  filter: drop-shadow(0 0 10px #00F0FF);
+}
+
+/* Wireframe Mode */
+.gl-spinner--wireframe .gl-wing-left polygon,
+.gl-spinner--wireframe .gl-wing-right polygon,
+.gl-spinner--wireframe .gl-nexus-core polygon {
+  fill: none !important;
+  stroke: var(--gl-color) !important;
+  stroke-width: 1.5px;
+}
+
+/* =========================================================================
+   GPU Accelerated Keyframe Choreography
+   ========================================================================= */
+@keyframes gl-master-orbit {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.92);
+  }
+  20% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  45% {
+    transform: rotateX(8deg) rotateY(-10deg) rotateZ(-2deg) translateY(-4px) scale(1.03);
+  }
+  65% {
+    transform: rotateX(-6deg) rotateY(12deg) rotateZ(3deg) translateY(-6px) scale(1.05);
+  }
+  82% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0px) scale(1);
+  }
+  100% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.92);
+  }
+}
+
+@keyframes gl-origami-left {
+  0% {
+    opacity: 0;
+    transform: rotateY(95deg) rotateZ(-30deg) translateX(-18px) scale(0.35);
+  }
+  8% {
+    opacity: 0.4;
+  }
+  22% {
+    opacity: 1;
+    transform: rotateY(-12deg) rotateZ(4deg) translateX(0px) scale(1.06);
+  }
+  30% {
+    transform: rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  48% {
+    transform: rotateY(-6deg) scale(1.01);
+    opacity: 0.92;
+  }
+  68% {
+    transform: rotateY(8deg) scale(1.02);
+    opacity: 1;
+  }
+  82% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.5;
+    transform: rotateY(70deg) rotateZ(-20deg) translateX(-10px) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(95deg) rotateZ(-30deg) translateX(-18px) scale(0.35);
+  }
+}
+
+@keyframes gl-origami-right {
+  0% {
+    opacity: 0;
+    transform: rotateY(-95deg) rotateZ(30deg) translateX(18px) scale(0.35);
+  }
+  8% {
+    opacity: 0.4;
+  }
+  22% {
+    opacity: 1;
+    transform: rotateY(12deg) rotateZ(-4deg) translateX(0px) scale(1.06);
+  }
+  30% {
+    transform: rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  48% {
+    transform: rotateY(6deg) scale(1.01);
+    opacity: 1;
+  }
+  68% {
+    transform: rotateY(-8deg) scale(1.02);
+    opacity: 0.92;
+  }
+  82% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.5;
+    transform: rotateY(-70deg) rotateZ(20deg) translateX(10px) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-95deg) rotateZ(30deg) translateX(18px) scale(0.35);
+  }
+}
+
+@keyframes gl-core-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-120deg);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.25) rotate(15deg);
+  }
+  22% {
+    transform: scale(0.95) rotate(-5deg);
+  }
+  30% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  52% {
+    transform: scale(1);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  92% {
+    transform: scale(0.4) rotate(60deg);
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(120deg);
+  }
+}

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GenLayer Kinetic Origami Spinner — Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070709;
+      --bg-card-dark: #0f1016;
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --text-dark: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent-cyan: #00F0FF;
+      --accent-emerald: #00FF88;
+      --accent-violet: #A855F7;
+      --accent-gold: #F59E0B;
+      --gl-duration: 4.8s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(1.25rem, 4vw, 2.5rem) clamp(0.75rem, 3vw, 1.5rem);
+      overflow-x: hidden;
+    }
+
+    /* Ambient glow background */
+    .ambient-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0 0.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--accent-cyan);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 5vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #FFFFFF 30%, #9CA3AF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: clamp(0.9rem, 2.5vw, 1rem);
+      max-width: 600px;
+      line-height: 1.5;
+    }
+
+    /* Side-by-side stage grid */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .preview-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+
+    .stage-card {
+      border-radius: 1.25rem;
+      padding: 3rem 1.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 300px;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    @media (max-width: 480px) {
+      .stage-card {
+        min-height: 250px;
+        padding: 2.75rem 1rem 1.75rem;
+      }
+    }
+      min-height: 340px;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    .stage-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stage-card.dark {
+      background: #070707;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stage-card.light {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
+    }
+
+    .stage-tag {
+      position: absolute;
+      top: 1rem;
+      left: 1.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stage-card.dark .stage-tag {
+      color: #9CA3AF;
+    }
+
+    .stage-card.light .stage-tag {
+      color: #6B7280;
+    }
+
+    .stage-status {
+      position: absolute;
+      top: 1rem;
+      right: 1.25rem;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stage-card.dark .stage-status {
+      color: var(--accent-emerald);
+    }
+
+    .stage-card.light .stage-status {
+      color: #059669;
+    }
+
+    /* Core Spinner Geometry & Keyframe Choreography */
+    .gl-spinner-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 800px;
+    }
+
+    .gl-spinner {
+      width: 120px;
+      height: 112px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      animation: gl-master-orbit var(--gl-duration) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    /* Group elements */
+    .gl-wing-left {
+      transform-origin: 44.26px 45.97px;
+      transform-box: view-box;
+      will-change: transform, opacity;
+      animation: gl-origami-left var(--gl-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    .gl-wing-right {
+      transform-origin: 53.50px 45.97px;
+      transform-box: view-box;
+      will-change: transform, opacity;
+      animation: gl-origami-right var(--gl-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    .gl-nexus-core {
+      transform-origin: 48.88px 55.74px;
+      transform-box: view-box;
+      will-change: transform, opacity, filter;
+      animation: gl-core-pulse var(--gl-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    /* Dark Mode (White Mark) */
+    .stage-card.dark .gl-wing-left polygon,
+    .stage-card.dark .gl-wing-right polygon,
+    .stage-card.dark .gl-nexus-core polygon {
+      fill: #FFFFFF;
+    }
+
+    .stage-card.dark .gl-nexus-core {
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+    }
+
+    /* Light Mode (Black Mark) */
+    .stage-card.light .gl-wing-left polygon,
+    .stage-card.light .gl-wing-right polygon,
+    .stage-card.light .gl-nexus-core polygon {
+      fill: #070707;
+    }
+
+    .stage-card.light .gl-nexus-core {
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15));
+    }
+
+    /* =========================================================================
+       CHOREOGRAPHY KEYFRAMES: 5-Stage Kinetic Origami Motion Cycle
+       ========================================================================= */
+
+    /* Master container: gentle dimensional levitation & orbital pitch */
+    @keyframes gl-master-orbit {
+      0% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.92);
+      }
+      20% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+      }
+      45% {
+        transform: rotateX(8deg) rotateY(-10deg) rotateZ(-2deg) translateY(-4px) scale(1.03);
+      }
+      65% {
+        transform: rotateX(-6deg) rotateY(12deg) rotateZ(3deg) translateY(-6px) scale(1.05);
+      }
+      82% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0px) scale(1);
+      }
+      100% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.92);
+      }
+    }
+
+    /* Left Wing: Origami Unfold & Snap */
+    @keyframes gl-origami-left {
+      0% {
+        opacity: 0;
+        transform: rotateY(95deg) rotateZ(-30deg) translateX(-18px) scale(0.35);
+      }
+      8% {
+        opacity: 0.4;
+      }
+      22% {
+        opacity: 1;
+        transform: rotateY(-12deg) rotateZ(4deg) translateX(0px) scale(1.06); /* Spring overshoot */
+      }
+      30% {
+        transform: rotateY(0deg) rotateZ(0deg) scale(1); /* Snap Lock */
+      }
+      48% {
+        transform: rotateY(-6deg) scale(1.01);
+        opacity: 0.92;
+      }
+      68% {
+        transform: rotateY(8deg) scale(1.02);
+        opacity: 1;
+      }
+      82% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+      92% {
+        opacity: 0.5;
+        transform: rotateY(70deg) rotateZ(-20deg) translateX(-10px) scale(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: rotateY(95deg) rotateZ(-30deg) translateX(-18px) scale(0.35);
+      }
+    }
+
+    /* Right Wing: Origami Unfold & Snap (Antiphase Symmetrical) */
+    @keyframes gl-origami-right {
+      0% {
+        opacity: 0;
+        transform: rotateY(-95deg) rotateZ(30deg) translateX(18px) scale(0.35);
+      }
+      8% {
+        opacity: 0.4;
+      }
+      22% {
+        opacity: 1;
+        transform: rotateY(12deg) rotateZ(-4deg) translateX(0px) scale(1.06); /* Spring overshoot */
+      }
+      30% {
+        transform: rotateY(0deg) rotateZ(0deg) scale(1); /* Snap Lock */
+      }
+      48% {
+        transform: rotateY(6deg) scale(1.01);
+        opacity: 1;
+      }
+      68% {
+        transform: rotateY(-8deg) scale(1.02);
+        opacity: 0.92;
+      }
+      82% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+      92% {
+        opacity: 0.5;
+        transform: rotateY(-70deg) rotateZ(20deg) translateX(10px) scale(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: rotateY(-95deg) rotateZ(30deg) translateX(18px) scale(0.35);
+      }
+    }
+
+    /* Center Nexus Diamond: Core Bloom & Consensus Resonance Pulse */
+    @keyframes gl-core-pulse {
+      0% {
+        opacity: 0;
+        transform: scale(0) rotate(-120deg);
+      }
+      12% {
+        opacity: 1;
+        transform: scale(1.25) rotate(15deg);
+      }
+      22% {
+        transform: scale(0.95) rotate(-5deg);
+      }
+      30% {
+        transform: scale(1) rotate(0deg);
+      }
+      45% {
+        transform: scale(1.18);
+      }
+      52% {
+        transform: scale(1);
+      }
+      65% {
+        transform: scale(1.12);
+      }
+      82% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      92% {
+        transform: scale(0.4) rotate(60deg);
+        opacity: 0.4;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0) rotate(120deg);
+      }
+    }
+
+    /* Wireframe mode */
+    .wireframe .gl-wing-left polygon,
+    .wireframe .gl-wing-right polygon,
+    .wireframe .gl-nexus-core polygon {
+      fill: none !important;
+      stroke-width: 1.5px;
+    }
+    .wireframe.dark .gl-wing-left polygon,
+    .wireframe.dark .gl-wing-right polygon,
+    .wireframe.dark .gl-nexus-core polygon {
+      stroke: var(--accent-cyan) !important;
+    }
+    .wireframe.light .gl-wing-left polygon,
+    .wireframe.light .gl-wing-right polygon,
+    .wireframe.light .gl-nexus-core polygon {
+      stroke: #2563EB !important;
+    }
+
+    /* Controls Panel */
+    .controls-card {
+      background: var(--bg-card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 1.25rem;
+      padding: clamp(1.25rem, 3vw, 1.5rem) clamp(1rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-dark);
+      padding-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .controls-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #E5E7EB;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .controls-row {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-value {
+      color: var(--accent-cyan);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-cyan);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-dark);
+      color: var(--text-dark);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 40px;
+    }
+
+    @media (max-width: 480px) {
+      .btn {
+        flex: 1 1 calc(50% - 0.5rem);
+      }
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn.active {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Motion Cycle Timeline Bar */
+    .timeline-card {
+      background: var(--bg-card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 1.25rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .timeline-segment {
+      height: 100%;
+      position: relative;
+    }
+
+    .segment-1 { width: 22%; background: #3B82F6; } /* Genesis Unfold */
+    .segment-2 { width: 20%; background: #00F0FF; } /* Snap Lock */
+    .segment-3 { width: 26%; background: #00FF88; } /* Resonance Pulse */
+    .segment-4 { width: 17%; background: #A855F7; } /* Orbital Levitation */
+    .segment-5 { width: 15%; background: #F59E0B; } /* Phase Dissolve */
+
+    .timeline-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: #FFFFFF;
+      box-shadow: 0 0 10px #FFFFFF;
+      animation: sweepTimeline var(--gl-duration) linear infinite;
+    }
+
+    @keyframes sweepTimeline {
+      0% { left: 0%; }
+      100% { left: 100%; }
+    }
+
+    .timeline-labels {
+      display: grid;
+      grid-template-columns: 22% 20% 26% 17% 15%;
+      gap: 0.25rem;
+      font-size: clamp(0.58rem, 1.8vw, 0.7rem);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .timeline-label-item span {
+      display: block;
+      font-size: clamp(0.52rem, 1.6vw, 0.65rem);
+      opacity: 0.7;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      padding: 0 0.5rem;
+    }
+
+    footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="container">
+    <header>
+      <div class="badge">
+        <div class="badge-dot"></div>
+        GENLAYER MOTION DESIGN LAB
+      </div>
+      <h1>Kinetic Origami Loading Spinner</h1>
+      <p class="subtitle">
+        Choreographed 5-stage isometric folding cycle engineered for the GenLayer intelligent blockchain platform. Zero dependencies, pure GPU CSS animation.
+      </p>
+    </header>
+
+    <!-- Side-by-side Dark / Light Previews -->
+    <div class="preview-grid">
+      <!-- Dark Stage Card -->
+      <div class="stage-card dark" id="stageDark">
+        <div class="stage-tag">Dark Mode (#070707)</div>
+        <div class="stage-status">● 60 FPS GPU ACTIVE</div>
+        <div class="gl-spinner-wrapper">
+          <svg class="gl-spinner" id="spinnerDark" viewBox="0 0 97.76 91.93" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left Wing -->
+            <g class="gl-wing-left">
+              <polygon points="44.26 32.35 27.72 67.12 43.29 74.9 0 91.93 44.26 0 44.26 32.35"/>
+            </g>
+            <!-- Right Wing -->
+            <g class="gl-wing-right">
+              <polygon points="53.5 32.35 70.04 67.12 54.47 74.9 97.76 91.93 53.5 0 53.5 32.35"/>
+            </g>
+            <!-- Central Diamond Nexus -->
+            <g class="gl-nexus-core">
+              <polygon points="48.64 43.78 58.33 62.94 48.64 67.69 39.47 62.92 48.64 43.78"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Light Stage Card -->
+      <div class="stage-card light" id="stageLight">
+        <div class="stage-tag">Light Mode (#FFFFFF)</div>
+        <div class="stage-status">● 60 FPS GPU ACTIVE</div>
+        <div class="gl-spinner-wrapper">
+          <svg class="gl-spinner" id="spinnerLight" viewBox="0 0 97.76 91.93" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left Wing -->
+            <g class="gl-wing-left">
+              <polygon points="44.26 32.35 27.72 67.12 43.29 74.9 0 91.93 44.26 0 44.26 32.35"/>
+            </g>
+            <!-- Right Wing -->
+            <g class="gl-wing-right">
+              <polygon points="53.5 32.35 70.04 67.12 54.47 74.9 97.76 91.93 53.5 0 53.5 32.35"/>
+            </g>
+            <!-- Central Diamond Nexus -->
+            <g class="gl-nexus-core">
+              <polygon points="48.64 43.78 58.33 62.94 48.64 67.69 39.47 62.92 48.64 43.78"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motion Cycle Timeline Visualizer -->
+    <div class="timeline-card">
+      <div class="controls-header">
+        <span class="controls-title">4.8s Choreography Stage Breakdown</span>
+        <span id="cycleTimer" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent-cyan);">0.0s / 4.8s</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-segment segment-1" title="0% - 22%: Genesis Unfold"></div>
+        <div class="timeline-segment segment-2" title="22% - 42%: Snap Lock"></div>
+        <div class="timeline-segment segment-3" title="42% - 68%: Consensus Resonance"></div>
+        <div class="timeline-segment segment-4" title="68% - 85%: Orbital Levitation"></div>
+        <div class="timeline-segment segment-5" title="85% - 100%: Phase Dissolve"></div>
+        <div class="timeline-indicator" id="timelineIndicator"></div>
+      </div>
+      <div class="timeline-labels">
+        <div class="timeline-label-item">01. Unfold<span>0% - 22%</span></div>
+        <div class="timeline-label-item">02. Snap Lock<span>22% - 42%</span></div>
+        <div class="timeline-label-item">03. Resonance<span>42% - 68%</span></div>
+        <div class="timeline-label-item">04. Levitation<span>68% - 85%</span></div>
+        <div class="timeline-label-item">05. Dissolve<span>85% - 100%</span></div>
+      </div>
+    </div>
+
+    <!-- Live Interactive Tuning Controls -->
+    <div class="controls-card">
+      <div class="controls-header">
+        <span class="controls-title">Interactive Motion Inspector</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">Real-Time CSS Parameter Tuning</span>
+      </div>
+
+      <div class="controls-row">
+        <!-- Speed Slider -->
+        <div class="control-group">
+          <label class="control-label" for="speedRange">
+            <span>Cycle Duration</span>
+            <span class="control-value" id="speedVal">4.8s</span>
+          </label>
+          <input type="range" id="speedRange" min="1.5" max="8.0" step="0.1" value="4.8">
+        </div>
+
+        <!-- Size Slider -->
+        <div class="control-group">
+          <label class="control-label" for="sizeRange">
+            <span>Render Scale</span>
+            <span class="control-value" id="sizeVal">120px</span>
+          </label>
+          <input type="range" id="sizeRange" min="48" max="240" step="4" value="120">
+        </div>
+
+        <!-- Mode Toggles -->
+        <div class="control-group">
+          <label class="control-label">Visual Modes</label>
+          <div class="button-group">
+            <button class="btn" id="btnTogglePlay">⏸ Pause</button>
+            <button class="btn" id="btnWireframe">📐 Wireframe</button>
+            <button class="btn" id="btnReset">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      GenLayer Motion Design System • Kinetic Origami Unfold v1.0 • Ready for Production
+    </footer>
+  </div>
+
+  <script>
+    const speedRange = document.getElementById('speedRange');
+    const speedVal = document.getElementById('speedVal');
+    const sizeRange = document.getElementById('sizeRange');
+    const sizeVal = document.getElementById('sizeVal');
+    const btnTogglePlay = document.getElementById('btnTogglePlay');
+    const btnWireframe = document.getElementById('btnWireframe');
+    const btnReset = document.getElementById('btnReset');
+    const stageDark = document.getElementById('stageDark');
+    const stageLight = document.getElementById('stageLight');
+    const spinners = document.querySelectorAll('.gl-spinner');
+    const timelineIndicator = document.getElementById('timelineIndicator');
+    const cycleTimer = document.getElementById('cycleTimer');
+
+    let isPaused = false;
+    let isWireframe = false;
+    let currentDuration = 4.8;
+    let startTime = performance.now();
+
+    // Speed / Duration Control
+    speedRange.addEventListener('input', (e) => {
+      currentDuration = parseFloat(e.target.value);
+      speedVal.textContent = `${currentDuration.toFixed(1)}s`;
+      document.documentElement.style.setProperty('--gl-duration', `${currentDuration}s`);
+    });
+
+    // Size Control
+    sizeRange.addEventListener('input', (e) => {
+      const size = e.target.value;
+      sizeVal.textContent = `${size}px`;
+      spinners.forEach(s => {
+        s.style.width = `${size}px`;
+        s.style.height = `${(size * 91.93 / 97.76).toFixed(1)}px`;
+      });
+    });
+
+    // Play / Pause Toggle
+    btnTogglePlay.addEventListener('click', () => {
+      isPaused = !isPaused;
+      const state = isPaused ? 'paused' : 'running';
+      btnTogglePlay.textContent = isPaused ? '▶ Play' : '⏸ Pause';
+      btnTogglePlay.classList.toggle('active', isPaused);
+      
+      spinners.forEach(s => {
+        s.style.animationPlayState = state;
+        s.querySelectorAll('g').forEach(g => g.style.animationPlayState = state);
+      });
+      timelineIndicator.style.animationPlayState = state;
+    });
+
+    // Wireframe Toggle
+    btnWireframe.addEventListener('click', () => {
+      isWireframe = !isWireframe;
+      btnWireframe.classList.toggle('active', isWireframe);
+      stageDark.classList.toggle('wireframe', isWireframe);
+      stageLight.classList.toggle('wireframe', isWireframe);
+    });
+
+    // Reset
+    btnReset.addEventListener('click', () => {
+      speedRange.value = 4.8;
+      sizeRange.value = 120;
+      currentDuration = 4.8;
+      speedVal.textContent = '4.8s';
+      sizeVal.textContent = '120px';
+      document.documentElement.style.setProperty('--gl-duration', '4.8s');
+      spinners.forEach(s => {
+        s.style.width = '120px';
+        s.style.height = '112px';
+      });
+      if (isPaused) btnTogglePlay.click();
+      if (isWireframe) btnWireframe.click();
+    });
+
+    // Realtime loop timer
+    function updateLoopTimer() {
+      if (!isPaused) {
+        const elapsed = (performance.now() - startTime) / 1000;
+        const currentSec = (elapsed % currentDuration).toFixed(1);
+        cycleTimer.textContent = `${currentSec}s / ${currentDuration.toFixed(1)}s`;
+      }
+      requestAnimationFrame(updateLoopTimer);
+    }
+    requestAnimationFrame(updateLoopTimer);
+  </script>
+</body>
+</html>
